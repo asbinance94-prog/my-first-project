@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مساعد المخرج — تقسيم السكريبت للقطات</title>
+<title>مساعد المخرج</title>
 <meta name="description" content="أداة تقسم السكريبت إلى مشاهد ولقطات على طريقة الستوري بورد: نوع اللقطة، حركة الكاميرا، الحوار، المكان، وصورة مرجعية لكل لقطة.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AC%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -284,6 +284,24 @@
     <div class="m-foot">
       <button class="btn ghost" id="cancelImportBtn">إلغاء</button>
       <button class="btn primary" id="doImportBtn">تقسيم إلى مشاهد</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export modal (fallback when the browser blocks the download, e.g. inside an embedded viewer) -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="modal">
+    <div class="m-head">
+      <h3>نسخة المشروع</h3>
+      <button class="icon-btn" id="closeExportBtn">✕</button>
+    </div>
+    <div class="m-body">
+      <p>إذا لم يبدأ التنزيل تلقائياً، انسخي النص التالي واحفظيه في ملف بامتداد <span dir="ltr">.json</span>.</p>
+      <textarea id="exportOutput" readonly style="width:100%;min-height:300px;font-size:12px;" dir="ltr"></textarea>
+    </div>
+    <div class="m-foot">
+      <button class="btn" id="copyExportBtn">نسخ</button>
+      <button class="btn primary" id="doneExportBtn">تم</button>
     </div>
   </div>
 </div>
@@ -720,16 +738,46 @@
   });
 
   /* ---------- Export / Import JSON ---------- */
+  const exportModal = document.getElementById("exportModal");
   document.getElementById("exportBtn").addEventListener("click", ()=>{
-    const blob = new Blob([JSON.stringify(project, null, 2)], {type:"application/json"});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "storyboard-project.json";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    const json = JSON.stringify(project, null, 2);
+
+    // Try a normal download first — works when the page is opened directly or served over Pages.
+    try{
+      const blob = new Blob([json], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "storyboard-project.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=> URL.revokeObjectURL(url), 1000);
+    }catch(e){ /* fall through to the copyable panel below */ }
+
+    // Always offer the copyable text too — embedded viewers block downloads outright.
+    document.getElementById("exportOutput").value = json;
+    exportModal.classList.add("open");
+  });
+  document.getElementById("closeExportBtn").addEventListener("click", ()=> exportModal.classList.remove("open"));
+  document.getElementById("doneExportBtn").addEventListener("click", ()=> exportModal.classList.remove("open"));
+  exportModal.addEventListener("click",(e)=>{ if(e.target===exportModal) exportModal.classList.remove("open"); });
+  document.getElementById("copyExportBtn").addEventListener("click", ()=>{
+    const ta = document.getElementById("exportOutput");
+    ta.select();
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(ta.value).then(
+          ()=> showToast("تم النسخ"),
+          ()=> showToast("انسخي يدوياً — المتصفح منع النسخ التلقائي")
+        );
+      }else{
+        document.execCommand("copy");
+        showToast("تم النسخ");
+      }
+    }catch(e){
+      showToast("انسخي يدوياً — المتصفح منع النسخ التلقائي");
+    }
   });
 
   document.getElementById("importJsonBtn").addEventListener("click", ()=>{
