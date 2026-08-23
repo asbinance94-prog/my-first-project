@@ -1,0 +1,213 @@
+/* ==========================================================================
+   مِشهد استوديو — نظام التصميم
+   Light is the default working surface; the sidebar stays deep navy in both
+   themes so the app keeps its identity when the theme flips.
+   ========================================================================== */
+
+:root {
+  /* --- brand ------------------------------------------------------------ */
+  --violet-50: #f2f0fe;
+  --violet-100: #e4e0fd;
+  --violet-300: #b3a8f4;
+  --violet-500: #6d5ae6;
+  --violet-600: #5a46d6;
+  --violet-700: #4735b0;
+
+  --teal-50: #e6f7f6;
+  --teal-100: #c9eeec;
+  --teal-500: #12a8a0;
+  --teal-600: #0e8b84;
+  --teal-700: #0b6e69;
+
+  /* Navy is the sidebar's own scale — it does not flip with the theme. */
+  --navy-900: #0e1424;
+  --navy-800: #141c31;
+  --navy-700: #1c2740;
+  --navy-600: #26344f;
+  --navy-400: #5d6a86;
+  --navy-200: #a8b2c6;
+  --navy-050: #e8ebf2;
+
+  /* --- neutrals (biased very slightly toward the violet accent) ---------- */
+  --n-0: #ffffff;
+  --n-25: #fbfbfd;
+  --n-50: #f6f6fa;
+  --n-100: #eeeef4;
+  --n-200: #e2e2ec;
+  --n-300: #cdcddb;
+  --n-400: #a3a3b8;
+  --n-500: #7c7c93;
+  --n-600: #5c5c72;
+  --n-700: #414154;
+  --n-800: #2b2b3a;
+  --n-900: #1a1a26;
+  --n-950: #111119;
+
+  /* --- semantic status (kept separate from the brand accents) ----------- */
+  --ok-bg: #e4f5eb;
+  --ok-fg: #17754d;
+  --ok-line: #9dd6b8;
+  --warn-bg: #fbf0dc;
+  --warn-fg: #8a5a06;
+  --warn-line: #e6c489;
+  --danger-bg: #fbe9e7;
+  --danger-fg: #a83a32;
+  --danger-line: #eaa9a3;
+  --info-bg: #e6eefb;
+  --info-fg: #26508f;
+  --info-line: #a5c0e8;
+
+  /* --- mapped surface roles (light) ------------------------------------- */
+  --bg: var(--n-50);
+  --bg-raised: var(--n-0);
+  --bg-sunken: var(--n-100);
+  --bg-input: var(--n-0);
+  --bg-hover: var(--n-100);
+  --bg-active: var(--violet-50);
+
+  --line: var(--n-200);
+  --line-strong: var(--n-300);
+
+  --fg: var(--n-900);
+  --fg-muted: var(--n-600);
+  --fg-faint: var(--n-500);
+  --fg-onaccent: #ffffff;
+
+  --accent: var(--violet-500);
+  --accent-hover: var(--violet-600);
+  --accent-soft: var(--violet-50);
+  --accent-line: var(--violet-300);
+
+  --accent-2: var(--teal-500);
+  --accent-2-soft: var(--teal-50);
+  --accent-2-line: var(--teal-100);
+
+  --shadow-sm: 0 1px 2px rgba(20, 20, 40, 0.06);
+  --shadow-md: 0 2px 8px rgba(20, 20, 40, 0.08);
+  --shadow-lg: 0 12px 32px rgba(20, 20, 40, 0.16);
+
+  /* --- type ------------------------------------------------------------- */
+  --font-ui: "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  --font-display: "Reem Kufi", "IBM Plex Sans Arabic", system-ui, sans-serif;
+
+  --t-xs: 0.6875rem;   /* 11px — labels */
+  --t-sm: 0.8125rem;   /* 13px — secondary */
+  --t-base: 0.875rem;  /* 14px — UI body */
+  --t-md: 1rem;        /* 16px — reading */
+  --t-lg: 1.1875rem;   /* 19px */
+  --t-xl: 1.5rem;      /* 24px */
+  --t-2xl: 2rem;       /* 32px */
+
+  /* --- space / radius --------------------------------------------------- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  --r-sm: 5px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 18px;
+
+  --sidebar-w: 88px;
+  --scenepanel-w: 292px;
+  --topbar-h: 56px;
+
+  color-scheme: light;
+}
+
+/* --- dark: OS preference, unless an explicit light choice is stamped ----- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--n-950);
+    --bg-raised: #191922;
+    --bg-sunken: #0b0b11;
+    --bg-input: #14141c;
+    --bg-hover: #23232f;
+    --bg-active: #241f45;
+
+    --line: #2c2c3a;
+    --line-strong: #3c3c4e;
+
+    --fg: #ececf3;
+    --fg-muted: #a6a6bb;
+    --fg-faint: #7b7b91;
+
+    --accent: #8b7bf0;
+    --accent-hover: #9c8ef4;
+    --accent-soft: #221d3f;
+    --accent-line: #453a7d;
+
+    --accent-2: #2ac3ba;
+    --accent-2-soft: #10302f;
+    --accent-2-line: #1c4e4b;
+
+    --ok-bg: #12301f;
+    --ok-fg: #6ddba0;
+    --ok-line: #245c3c;
+    --warn-bg: #33260c;
+    --warn-fg: #e8b45c;
+    --warn-line: #63491a;
+    --danger-bg: #351815;
+    --danger-fg: #f09b92;
+    --danger-line: #6a2f29;
+    --info-bg: #15243d;
+    --info-fg: #93b6ec;
+    --info-line: #2b4570;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 2px 10px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.6);
+
+    color-scheme: dark;
+  }
+}
+
+/* --- dark: explicit choice wins over a light OS ------------------------- */
+:root[data-theme="dark"] {
+  --bg: var(--n-950);
+  --bg-raised: #191922;
+  --bg-sunken: #0b0b11;
+  --bg-input: #14141c;
+  --bg-hover: #23232f;
+  --bg-active: #241f45;
+
+  --line: #2c2c3a;
+  --line-strong: #3c3c4e;
+
+  --fg: #ececf3;
+  --fg-muted: #a6a6bb;
+  --fg-faint: #7b7b91;
+
+  --accent: #8b7bf0;
+  --accent-hover: #9c8ef4;
+  --accent-soft: #221d3f;
+  --accent-line: #453a7d;
+
+  --accent-2: #2ac3ba;
+  --accent-2-soft: #10302f;
+  --accent-2-line: #1c4e4b;
+
+  --ok-bg: #12301f;
+  --ok-fg: #6ddba0;
+  --ok-line: #245c3c;
+  --warn-bg: #33260c;
+  --warn-fg: #e8b45c;
+  --warn-line: #63491a;
+  --danger-bg: #351815;
+  --danger-fg: #f09b92;
+  --danger-line: #6a2f29;
+  --info-bg: #15243d;
+  --info-fg: #93b6ec;
+  --info-line: #2b4570;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 2px 10px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.6);
+
+  color-scheme: dark;
+}
