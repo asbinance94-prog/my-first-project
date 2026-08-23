@@ -1,799 +1,837 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html dir="rtl" lang="ar">
 <head>
-<meta charset="utf-8">
-<script>
-(function(){
-  try{
-    var t = localStorage.getItem('theme');
-    if(t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    document.documentElement.dataset.theme = t;
-  }catch(e){}
-})();
-</script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>رادار أسماء العتيبي — أخبار الذكاء الاصطناعي</title>
-<meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مساعد المخرج</title>
+<meta name="description" content="أداة تقسم السكريبت إلى مشاهد ولقطات على طريقة الستوري بورد: نوع اللقطة، حركة الكاميرا، الحوار، المكان، وصورة مرجعية لكل لقطة.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AC%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{
-  --ink:#FAFAF9;
-  --surface:#FFFFFF;
-  --surface-2:#F4F3F1;
-  --line:#E6E4E0;
-  --line-soft:#EFEDEA;
-  --paper:#1C1B1A;
-  --dim:#57534E;
-  --dimmer:#8A8681;
-  --gold:#B8860B;
-  --gold-deep:#8C6A0A;
-  --teal:#12805F;
-  --rust:#A6402A;
-  --shadow:rgba(28,27,26,.06);
-  --shadow-hover:rgba(28,27,26,.12);
+  :root{
+    --bg:#0D0D0F;
+    --bg-panel:#151519;
+    --bg-card:#1B1B20;
+    --bg-input:#101013;
+    --border:#2A2A30;
+    --border-soft:#232328;
+    --text:#E8E4DC;
+    --text-dim:#9A968E;
+    --text-faint:#6B675F;
+    --gold:#C9A227;
+    --gold-soft:#8A7020;
+    --danger:#B5453C;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Tajawal","IBM Plex Sans Arabic",system-ui,sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  ::selection{background:var(--gold);color:#0D0D0F;}
+  button{font-family:inherit;}
+  a{color:var(--gold);}
 
-  --display:'Tajawal',system-ui,sans-serif;
-  --body:'IBM Plex Sans Arabic','Tajawal',system-ui,sans-serif;
-  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  /* ===== Top bar ===== */
+  header.topbar{
+    position:sticky;top:0;z-index:30;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:14px 22px;
+    background:rgba(13,13,15,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);
+  }
+  .brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto;}
+  .brand .logo{font-size:22px;}
+  .brand h1{font-size:17px;margin:0;font-weight:700;}
+  .brand span.tag{display:block;font-size:11px;color:var(--text-dim);font-weight:400;}
+  .topbar .actions{display:flex;gap:8px;flex-wrap:wrap;}
 
-  --pad:clamp(16px,4vw,40px);
-  --r:16px;
-  --r-lg:20px;
-}
-:root[data-theme="dark"]{
-  --ink:#121212;
-  --surface:#1B1B1A;
-  --surface-2:#232322;
-  --line:#333230;
-  --line-soft:#2A2A28;
-  --paper:#F2F0EC;
-  --dim:#BAB5AB;
-  --dimmer:#847F76;
-  --gold:#D4A017;
-  --gold-deep:#E0B22C;
-  --teal:#2FA98A;
-  --rust:#D9694A;
-  --shadow:rgba(0,0,0,.35);
-  --shadow-hover:rgba(0,0,0,.5);
-}
+  button.btn{
+    background:var(--bg-card);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:8px 14px;
+    font-size:13px;
+    cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+    transition:border-color .15s, transform .05s;
+  }
+  button.btn:hover{border-color:var(--gold-soft);}
+  button.btn:active{transform:scale(.97);}
+  button.btn.primary{background:var(--gold);color:#171208;border-color:var(--gold);font-weight:700;}
+  button.btn.primary:hover{filter:brightness(1.08);}
+  button.btn.danger{color:#e8a49d;border-color:#3a1f1c;}
+  button.btn.danger:hover{border-color:var(--danger);}
+  button.btn.ghost{background:transparent;}
+  button.btn.small{padding:4px 9px;font-size:12px;border-radius:6px;}
+  button.icon-btn{
+    background:transparent;border:1px solid transparent;color:var(--text-dim);
+    cursor:pointer;border-radius:6px;padding:4px 7px;font-size:13px;
+  }
+  button.icon-btn:hover{color:var(--text);border-color:var(--border);}
 
-*{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
-body{
-  background:var(--ink);
-  color:var(--paper);
-  font-family:var(--body);
-  font-size:15.5px;
-  line-height:1.75;
-  min-height:100vh;
-  padding-bottom:64px;
-  transition:background-color .25s ease,color .25s ease;
-}
-a{color:inherit}
-button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
-img{max-width:100%;display:block}
-:focus-visible{outline:2px solid var(--gold-deep);outline-offset:3px;border-radius:4px}
-*{transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+  /* ===== Layout ===== */
+  .layout{display:flex;align-items:flex-start;min-height:calc(100vh - 64px);}
+  aside.scene-panel{
+    width:290px;flex:none;
+    border-inline-start:1px solid var(--border);
+    background:var(--bg-panel);
+    min-height:calc(100vh - 64px);
+    padding:16px 14px 90px;
+    position:sticky;top:64px;
+    max-height:calc(100vh - 64px);
+    overflow-y:auto;
+  }
+  aside.scene-panel h2{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin:4px 8px 10px;font-weight:700;}
+  .scene-item{
+    display:flex;align-items:center;gap:8px;
+    padding:10px 10px;border-radius:8px;cursor:pointer;
+    border:1px solid transparent;margin-bottom:4px;
+  }
+  .scene-item:hover{background:var(--bg-card);}
+  .scene-item.active{background:#20200f;border-color:var(--gold-soft);}
+  .scene-item .num{
+    flex:none;width:26px;height:26px;border-radius:6px;background:var(--bg-input);
+    display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold);font-weight:700;
+  }
+  .scene-item .info{flex:1;min-width:0;}
+  .scene-item .heading{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .scene-item .meta{font-size:11px;color:var(--text-faint);}
+  .scene-item .count{font-size:11px;color:var(--text-dim);flex:none;}
+  .scene-item .del{opacity:0;flex:none;}
+  .scene-item:hover .del{opacity:1;}
 
-.glass{
-  background:rgba(255,255,255,.6);
-  -webkit-backdrop-filter:blur(14px) saturate(160%);
-  backdrop-filter:blur(14px) saturate(160%);
-  border:1px solid rgba(255,255,255,.5);
-}
-:root[data-theme="dark"] .glass{
-  background:rgba(30,30,30,.55);
-  border:1px solid rgba(255,255,255,.08);
-}
+  main.board{flex:1;min-width:0;padding:22px 26px 80px;}
 
-/* ---------- الترويسة الكبيرة ---------- */
-.masthead{
-  position:relative;overflow:hidden;text-align:center;
-  padding:52px var(--pad) 40px;
-  background:var(--ink);
-  border-bottom:1px solid var(--line);
-}
-.radar-decor{
-  position:absolute;top:50%;left:50%;
-  width:480px;height:480px;transform:translate(-50%,-50%);
-  pointer-events:none;
-}
-.radar-decor .ring{
-  position:absolute;inset:0;margin:auto;border-radius:50%;
-  border:1px solid color-mix(in srgb, var(--gold) 20%, transparent);
-}
-.radar-decor .ring.r2{inset:68px}
-.radar-decor .ring.r3{inset:140px}
-.radar-decor .sweep{
-  position:absolute;inset:0;border-radius:50%;
-  background:conic-gradient(from 0deg, color-mix(in srgb, var(--gold) 42%, transparent), transparent 28%);
-  -webkit-mask-image:radial-gradient(circle, #000 60%, transparent 61%);
-  mask-image:radial-gradient(circle, #000 60%, transparent 61%);
-  animation:radar-spin 6s linear infinite;
-}
-@keyframes radar-spin{to{transform:rotate(360deg)}}
-.masthead-inner{position:relative;z-index:1;max-width:720px;margin:0 auto}
-.masthead .eyebrow-mini{
-  display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.22em;
-  text-transform:uppercase;color:var(--gold-deep);
-  padding:5px 14px;border:1px solid color-mix(in srgb, var(--gold) 35%, transparent);
-  border-radius:999px;margin-bottom:18px;
-  background:color-mix(in srgb, var(--gold) 8%, transparent);
-}
-.masthead h2{
-  font-family:var(--display);font-weight:800;
-  font-size:clamp(22px,4vw,30px);
-  line-height:1.2;letter-spacing:-.01em;color:var(--dim);
-}
-.masthead h2 .name{
-  display:block;margin-top:4px;
-  font-weight:900;font-size:clamp(40px,8.5vw,72px);letter-spacing:-.02em;
-  background:linear-gradient(90deg,var(--gold-deep),var(--gold) 45%,var(--paper) 88%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
-.masthead .tag{
-  margin-top:16px;font-size:15.5px;color:var(--dim);line-height:1.75;
-}
+  .empty-state{
+    max-width:520px;margin:10vh auto;text-align:center;color:var(--text-dim);
+  }
+  .empty-state .logo{font-size:44px;margin-bottom:14px;}
+  .empty-state h2{color:var(--text);font-size:20px;margin:0 0 8px;}
+  .empty-state p{font-size:13.5px;line-height:1.8;}
 
-/* ---------- الشريط العلوي ---------- */
-.topbar{
-  position:sticky;top:0;z-index:50;
-  background:color-mix(in srgb, var(--ink) 72%, transparent);
-  -webkit-backdrop-filter:blur(16px) saturate(160%);
-  backdrop-filter:blur(16px) saturate(160%);
-  border-bottom:1px solid var(--line);
-  padding:12px var(--pad);
-  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
-}
-.brand{display:flex;align-items:baseline;gap:9px;margin-inline-end:auto}
-.brand h1{
-  font-family:var(--display);font-weight:800;font-size:15.5px;
-  letter-spacing:-.005em;line-height:1.2;color:var(--paper);
-}
-.brand .sub{
-  font-family:var(--mono);font-size:9.5px;color:var(--dimmer);
-  letter-spacing:.14em;text-transform:uppercase;
-  border:1px solid var(--line);border-radius:999px;padding:2px 8px;
-}
-.meta{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:11.5px;color:var(--dim);flex-wrap:wrap}
-.pulse{display:inline-flex;align-items:center;gap:6px}
-.pulse i{
-  width:6px;height:6px;border-radius:50%;background:var(--teal);
-  box-shadow:0 0 0 0 rgba(18,128,95,.5);animation:beat 2.6s infinite;
-}
-@keyframes beat{
-  0%{box-shadow:0 0 0 0 rgba(18,128,95,.45)}
-  70%{box-shadow:0 0 0 7px rgba(18,128,95,0)}
-  100%{box-shadow:0 0 0 0 rgba(18,128,95,0)}
-}
-.theme-toggle{
-  width:34px;height:34px;border-radius:999px;
-  border:1px solid var(--line);background:var(--surface);
-  display:flex;align-items:center;justify-content:center;flex:none;
-}
-.theme-toggle:hover{border-color:var(--gold-deep)}
-.theme-toggle svg{width:17px;height:17px}
+  .scene-head{
+    display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;
+    padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid var(--border-soft);
+  }
+  .field{display:flex;flex-direction:column;gap:4px;}
+  .field label{font-size:11px;color:var(--text-dim);}
+  input,select,textarea{
+    background:var(--bg-input);color:var(--text);
+    border:1px solid var(--border);border-radius:7px;
+    padding:7px 10px;font-size:13px;font-family:inherit;
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold-soft);}
+  .scene-head .field.grow{flex:1;min-width:220px;}
+  .scene-head input[data-f="heading"]{font-size:14px;font-weight:700;}
 
-/* ---------- تنبيه البيانات التجريبية ---------- */
-.notice{
-  margin:16px var(--pad) 0;padding:13px 16px;
-  border-inline-start:3px solid var(--gold);
-  font-size:13.5px;color:var(--dim);border-radius:var(--r);
-}
-.notice strong{color:var(--paper)}
-.notice code{font-family:var(--mono);font-size:12px;color:var(--gold-deep)}
-.notice[hidden]{display:none}
+  details.raw-text{margin-bottom:20px;}
+  details.raw-text summary{cursor:pointer;color:var(--text-dim);font-size:12.5px;padding:4px 0;}
+  details.raw-text pre{
+    white-space:pre-wrap;font-family:inherit;background:var(--bg-input);
+    border:1px solid var(--border-soft);border-radius:8px;padding:12px 14px;
+    font-size:12.5px;color:var(--text-dim);max-height:260px;overflow-y:auto;margin-top:6px;
+  }
 
-/* ---------- الأهم الآن ---------- */
-.reel{padding:28px var(--pad) 8px}
-.eyebrow{
-  font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;
-  text-transform:uppercase;color:var(--dimmer);
-  display:flex;align-items:center;gap:12px;margin-bottom:16px;
-}
-.eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+  .shots-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;
+  }
+  .shot-card{
+    background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  .shot-card .shot-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 10px;border-bottom:1px solid var(--border-soft);
+  }
+  .shot-card .shot-header .title{font-size:12.5px;font-weight:700;color:var(--gold);}
+  .shot-card .shot-header .ctrls{display:flex;gap:2px;}
+  .shot-image{
+    aspect-ratio:16/9;background:var(--bg-input);border-bottom:1px solid var(--border-soft);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;
+    color:var(--text-faint);
+  }
+  .shot-image img{width:100%;height:100%;object-fit:cover;display:block;}
+  .shot-image .ph{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;}
+  .shot-image .ph .ic{font-size:22px;}
+  .shot-image input[type=file]{display:none;}
+  .shot-image .remove-img{
+    position:absolute;top:6px;left:6px;background:#000000aa;color:#fff;border:none;
+    border-radius:5px;font-size:11px;padding:3px 6px;cursor:pointer;
+  }
+  .shot-body{padding:10px 12px;display:flex;flex-direction:column;gap:8px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .shot-body label{font-size:10.5px;color:var(--text-dim);display:block;margin-bottom:2px;}
+  .shot-body textarea{width:100%;resize:vertical;min-height:38px;}
 
-.strip{
-  display:grid;gap:16px;
-  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-}
+  .add-shot-tile{
+    border:1.5px dashed var(--border);border-radius:var(--radius);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;
+    color:var(--text-dim);cursor:pointer;min-height:220px;font-size:13px;
+    background:transparent;
+  }
+  .add-shot-tile:hover{border-color:var(--gold-soft);color:var(--gold);}
+  .add-shot-tile .ic{font-size:26px;}
 
-.frame{
-  background:var(--surface);
-  border:1px solid var(--line);border-radius:var(--r-lg);
-  border-top:3px solid var(--cat, var(--gold));
-  text-align:start;overflow:hidden;
-  box-shadow:0 1px 2px var(--shadow);
-  transition:box-shadow .2s ease,transform .2s ease;
-  display:flex;flex-direction:column;
-}
-.frame:hover{box-shadow:0 14px 32px var(--shadow-hover);transform:translateY(-3px)}
-.frame .hero{
-  position:relative;height:104px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,color-mix(in srgb, var(--cat, var(--gold)) 16%, var(--surface)),var(--surface));
-  color:var(--cat, var(--gold));
-}
-.frame .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.frame .hero svg{width:32px;height:32px}
-.frame .rank{
-  position:absolute;top:9px;inset-inline-start:9px;
-  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;
-  padding:3px 9px;border-radius:999px;color:var(--paper);
-}
-.frame .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:7px}
-.frame h2{
-  font-family:var(--display);font-weight:700;font-size:16.5px;
-  line-height:1.5;letter-spacing:-.01em;
-}
-.frame p{font-size:13px;color:var(--dim);line-height:1.65}
+  /* ===== Modal ===== */
+  .modal-backdrop{
+    position:fixed;inset:0;background:#000000c0;display:none;align-items:center;justify-content:center;
+    z-index:100;padding:20px;
+  }
+  .modal-backdrop.open{display:flex;}
+  .modal{
+    background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;
+    width:100%;max-width:680px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;
+  }
+  .modal .m-head{padding:16px 20px;border-bottom:1px solid var(--border-soft);display:flex;justify-content:space-between;align-items:center;}
+  .modal .m-head h3{margin:0;font-size:15px;}
+  .modal .m-body{padding:16px 20px;overflow-y:auto;}
+  .modal .m-body p{font-size:12.5px;color:var(--text-dim);margin-top:0;}
+  .modal textarea#scriptInput{width:100%;min-height:340px;font-size:13px;line-height:1.7;}
+  .modal .m-foot{padding:14px 20px;border-top:1px solid var(--border-soft);display:flex;justify-content:flex-end;gap:8px;}
 
-/* ---------- أدوات التحكم ---------- */
-.controls{
-  padding:26px var(--pad) 0;display:flex;flex-direction:column;gap:12px;
-}
-.tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.tabs::-webkit-scrollbar{display:none}
-.tab{
-  white-space:nowrap;padding:7px 15px;border:1px solid var(--line);
-  border-radius:999px;font-size:13.5px;color:var(--dim);background:var(--surface);
-}
-.tab:hover{border-color:var(--gold-deep);color:var(--paper)}
-.tab[aria-selected="true"]{
-  background:var(--gold);border-color:var(--gold);color:#FFFBF2;font-weight:600;
-}
-.tab .n{font-family:var(--mono);font-size:10.5px;opacity:.75;margin-inline-start:5px}
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+    background:var(--bg-card);border:1px solid var(--gold-soft);color:var(--text);
+    padding:9px 18px;border-radius:20px;font-size:13px;z-index:200;
+    opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
 
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.search{
-  flex:1;min-width:200px;background:var(--surface);
-  border:1px solid var(--line);border-radius:999px;
-  padding:10px 16px;color:var(--paper);font-family:var(--body);font-size:14.5px;
-}
-.search::placeholder{color:var(--dimmer)}
-.search:focus{border-color:var(--gold-deep);outline:none}
-.action{
-  padding:10px 18px;border:1px solid var(--gold-deep);border-radius:999px;
-  color:var(--gold-deep);font-size:13.5px;font-weight:600;background:var(--surface);
-  white-space:nowrap;
-}
-.action:hover{background:var(--gold);color:#FFFBF2;border-color:var(--gold)}
-.action.done{background:var(--teal);border-color:var(--teal);color:#F1FFF9}
-.action.ghost{color:var(--dim);border-color:var(--line)}
-.action.ghost:hover{background:var(--surface-2);color:var(--paper);border-color:var(--dimmer)}
-.action:disabled{opacity:.6;cursor:progress}
+  input[type=file].hidden-input{display:none;}
 
-/* ---------- الخلاصة — شبكة ---------- */
-.feed{
-  padding:16px var(--pad) 0;
-  display:grid;align-items:start;
-  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
-  gap:20px;
-}
-.item{
-  display:flex;flex-direction:column;
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
-  border-top:3px solid var(--cat, var(--line));
-  box-shadow:0 1px 2px var(--shadow);
-  transition:box-shadow .2s ease,transform .2s ease,background-color .2s ease,border-color .2s ease;
-  overflow:hidden;
-}
-.item:hover{box-shadow:0 16px 34px var(--shadow-hover);transform:translateY(-3px)}
+  @media (max-width:820px){
+    .layout{flex-direction:column;}
+    aside.scene-panel{
+      width:100%;position:static;max-height:none;border-inline-start:none;border-bottom:1px solid var(--border);
+    }
+    main.board{padding:16px;}
+  }
 
-/* ---------- رأس الصورة/الغلاف ---------- */
-.media{
-  position:relative;height:110px;flex:none;
-  display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,color-mix(in srgb, var(--cat, var(--gold)) 14%, var(--surface)),var(--surface));
-  color:var(--cat, var(--gold));
-  overflow:hidden;
-}
-.media svg{width:30px;height:30px;opacity:.9}
-.media img{
-  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-}
-.media .time{
-  position:absolute;top:9px;inset-inline-end:9px;
-  font-family:var(--mono);font-size:10.5px;color:var(--paper);
-  padding:4px 9px;border-radius:999px;
-}
-.media .hot{
-  position:absolute;top:9px;inset-inline-start:9px;
-  font-size:10.5px;font-weight:600;color:var(--rust);
-  padding:4px 10px;border-radius:999px;
-  background:color-mix(in srgb, var(--rust) 14%, transparent);
-  display:flex;align-items:center;gap:5px;
-}
-.media .hot i{width:5px;height:5px;border-radius:50%;background:var(--rust);flex:none}
-.media .cat-tag{
-  position:absolute;bottom:9px;inset-inline-start:9px;
-  font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--cat, var(--gold));
-  padding:4px 10px;border-radius:999px;
-  background:var(--surface);
-}
-
-.card{padding:16px 17px 18px;display:flex;flex-direction:column;gap:9px;flex:1}
-.card h3{
-  font-family:var(--display);font-weight:700;font-size:18px;
-  line-height:1.5;letter-spacing:-.012em;color:var(--paper);
-}
-.card .orig{
-  font-family:var(--mono);font-size:11.5px;line-height:1.55;
-  color:var(--dimmer);direction:ltr;text-align:left;
-  padding-inline-start:9px;
-  border-inline-start:1px solid var(--line);
-}
-.card .sum{color:var(--dim);font-size:14.5px;line-height:1.75}
-.card .sum b{color:var(--paper);font-weight:600}
-.ents{display:flex;flex-wrap:wrap;gap:6px}
-.ent{
-  font-family:var(--mono);font-size:11px;direction:ltr;
-  padding:2px 9px;border-radius:999px;
-  background:color-mix(in srgb, var(--gold) 10%, transparent);color:var(--gold-deep);
-  border:1px solid color-mix(in srgb, var(--gold) 26%, transparent);
-}
-
-.chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:2px}
-.chip{
-  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
-  padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--dim);
-}
-.chip.cat{border-color:var(--cat, var(--gold-deep));color:var(--cat, var(--gold-deep))}
-.chip.cluster{border-color:var(--teal);color:var(--teal)}
-.chip.sample{border-color:var(--rust);color:var(--rust)}
-.chip.review{border-color:var(--rust);color:var(--rust)}
-.chip.unver{border-color:var(--rust);color:var(--rust)}
-.chip.src{border:none;padding-inline:0;color:var(--dimmer)}
-.chip.src a{text-decoration:none;border-bottom:1px solid var(--line)}
-.chip.src a:hover{color:var(--gold-deep);border-color:var(--gold-deep)}
-.chip.xlate{cursor:pointer;border-color:var(--teal);color:var(--teal);font-weight:600}
-.chip.xlate:hover{background:var(--teal);color:#F1FFF9}
-.chip.xlate:disabled{cursor:progress;opacity:.65}
-
-.tab.alt{border-style:dashed}
-.tab.alt[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:#F1FFF9}
-.tsep{width:1px;background:var(--line);margin-inline:6px;flex:none}
-
-.angle{
-  margin-top:2px;padding:12px 15px;border-radius:12px;
-  background:color-mix(in srgb, var(--gold) 8%, transparent);
-  border:1px solid color-mix(in srgb, var(--gold) 20%, transparent);
-  border-inline-start:3px solid var(--gold);
-  display:flex;gap:12px;align-items:flex-start;
-  width:100%;text-align:start;
-}
-.angle:hover{background:color-mix(in srgb, var(--gold) 15%, transparent)}
-.angle .lbl{
-  font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
-  color:var(--gold-deep);white-space:nowrap;padding-top:4px;
-}
-.angle .txt{font-size:13.5px;color:var(--dim);line-height:1.6}
-
-.empty{
-  grid-column:1/-1;
-  padding:70px 20px;text-align:center;color:var(--dimmer);
-}
-.empty strong{display:block;font-family:var(--display);font-size:17px;color:var(--dim);margin-bottom:6px}
-
-footer{
-  margin-top:44px;padding:20px var(--pad);border-top:1px solid var(--line);
-  font-family:var(--mono);font-size:10.5px;color:var(--dimmer);
-  display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
-}
-
-@media(max-width:600px){
-  .feed{grid-template-columns:1fr}
-  .card{padding:15px 14px 17px}
-  .card h3{font-size:17px}
-  .meta{font-size:10px;gap:10px}
-  .masthead{padding:40px var(--pad) 32px}
-  .radar-decor{width:320px;height:320px}
-  .radar-decor .ring.r2{inset:44px}
-  .radar-decor .ring.r3{inset:92px}
-}
-@media(prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important}
-}
+  /* ===== Print ===== */
+  @media print{
+    body{background:#fff;color:#000;}
+    header.topbar,aside.scene-panel,.add-shot-tile,.shot-card .ctrls,details.raw-text,.shot-image .remove-img{display:none !important;}
+    .layout{display:block;}
+    main.board{padding:0;}
+    .scene-print-block{page-break-after:always;padding:16px 0;}
+    .scene-head{border-color:#ccc;}
+    .shot-card{border:1px solid #999;break-inside:avoid;}
+    .shot-image{background:#eee;}
+    input,select,textarea{border:1px solid #bbb;color:#000;background:#fff;}
+  }
 </style>
 </head>
 <body>
 
-<div class="masthead">
-  <div class="radar-decor" aria-hidden="true">
-    <span class="ring"></span>
-    <span class="ring r2"></span>
-    <span class="ring r3"></span>
-    <span class="sweep"></span>
-  </div>
-  <div class="masthead-inner">
-    <span class="eyebrow-mini">لوحة أخبار الذكاء الاصطناعي</span>
-    <h2>رادار<span class="name">أسماء العتيبي</span></h2>
-    <p class="tag">آخر أخبار نماذج الفيديو والصورة والصوت بالذكاء الاصطناعي — مُترجمة ومُرتّبة يومياً بالعربي</p>
-  </div>
-</div>
-
 <header class="topbar">
   <div class="brand">
-    <h1>رادار أسماء العتيبي</h1>
-    <span class="sub">AI RADAR</span>
+    <span class="logo">🎬</span>
+    <div>
+      <h1>مساعد المخرج</h1>
+      <span class="tag">تقسيم السكريبت إلى مشاهد ولقطات</span>
+    </div>
   </div>
-  <div class="meta">
-    <span id="today"></span>
-    <span class="pulse"><i></i><span id="lastFetch">—</span></span>
-    <span id="count">—</span>
+  <div class="actions">
+    <button class="btn primary" id="openImportBtn">📄 استيراد سكريبت</button>
+    <button class="btn" id="addSceneBtn">+ مشهد يدوي</button>
+    <button class="btn ghost" id="exportBtn">⤓ تصدير JSON</button>
+    <button class="btn ghost" id="importJsonBtn">⤒ استيراد JSON</button>
+    <input type="file" id="importJsonFile" class="hidden-input" accept="application/json">
+    <button class="btn ghost" id="printBtn">🖨 طباعة / PDF</button>
+    <button class="btn danger" id="newProjectBtn">مشروع جديد</button>
   </div>
-  <button class="theme-toggle" id="themeToggle" type="button" aria-label="تبديل المظهر" title="تبديل المظهر الداكن/الفاتح"></button>
 </header>
 
-<div class="notice glass" id="notice" hidden>
-  <strong>أرشيف، وليست أخبار اليوم.</strong>
-  لم يُربط <code>data/news.json</code> بعد. ما تشوفينه أخبار حقيقية سبق نشرها، معروضة لتقييم الشكل — لا لمتابعتها.
-  شغّلي <code>validate_feeds.py</code> ثم <code>fetch.py</code> وستُستبدل تلقائياً.
+<div class="layout">
+  <aside class="scene-panel">
+    <h2>المشاهد</h2>
+    <div id="sceneList"></div>
+  </aside>
+
+  <main class="board" id="board">
+    <!-- rendered by JS -->
+  </main>
 </div>
 
-<section class="reel">
-  <div class="eyebrow">الأهم الآن — الأعلى أثراً</div>
-  <div class="strip" id="strip"></div>
-</section>
+<!-- Import modal -->
+<div class="modal-backdrop" id="importModal">
+  <div class="modal">
+    <div class="m-head">
+      <h3>استيراد سكريبت</h3>
+      <button class="icon-btn" id="closeImportBtn">✕</button>
+    </div>
+    <div class="m-body">
+      <p>
+        الصقي السكريبت كاملاً. الأداة تكتشف عناوين المشاهد تلقائياً — سواء بصيغة إنجليزية
+        (<span dir="ltr">INT./EXT.</span>) أو عربية (داخلي / خارجي / مشهد ١). كل مشهد يُنشأ ببطاقة
+        لقطة واحدة فارغة تقدرين تعدّلينها أو تضيفين عليها.
+      </p>
+      <textarea id="scriptInput" placeholder="مشهد ١ - داخلي. غرفة الصف - نهار
+تدخل المعلمة أسماء وتكتب على السبورة...
 
-<section class="controls">
-  <div class="tabs" id="tabs" role="tablist"></div>
-  <div class="row">
-    <input class="search" id="search" type="search" placeholder="ابحثي في العناوين والملخصات…" aria-label="بحث">
-    <button class="action ghost" id="refreshBtn" type="button">↻ تحديث</button>
-    <button class="action" id="copyBtn">نسخ موجز اليوم</button>
+مشهد ٢ - خارجي. ساحة المدرسة - نهار
+..."></textarea>
+    </div>
+    <div class="m-foot">
+      <button class="btn ghost" id="cancelImportBtn">إلغاء</button>
+      <button class="btn primary" id="doImportBtn">تقسيم إلى مشاهد</button>
+    </div>
   </div>
-</section>
+</div>
 
-<main class="feed" id="feed"></main>
+<!-- Export modal (fallback when the browser blocks the download, e.g. inside an embedded viewer) -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="modal">
+    <div class="m-head">
+      <h3>نسخة المشروع</h3>
+      <button class="icon-btn" id="closeExportBtn">✕</button>
+    </div>
+    <div class="m-body">
+      <p>إذا لم يبدأ التنزيل تلقائياً، انسخي النص التالي واحفظيه في ملف بامتداد <span dir="ltr">.json</span>.</p>
+      <textarea id="exportOutput" readonly style="width:100%;min-height:300px;font-size:12px;" dir="ltr"></textarea>
+    </div>
+    <div class="m-foot">
+      <button class="btn" id="copyExportBtn">نسخ</button>
+      <button class="btn primary" id="doneExportBtn">تم</button>
+    </div>
+  </div>
+</div>
 
-<footer>
-  <span id="health">—</span>
-  <span>أكاديمية منارة للإعلام التربوي</span>
-</footer>
+<div class="toast" id="toast"></div>
 
 <script>
-const CATS = {
-  all:            'الكل',
-  video_models:   'نماذج الفيديو',
-  image_models:   'نماذج الصورة',
-  audio_voice:    'الصوت',
-  tools:          'الأدوات',
-  research:       'البحث',
-  business:       'الأعمال',
-  policy:         'السياسات',
-  other:          'أخرى'
-};
-const TRACK_TABS = { arabic:'عربي', watch:'رصد صفحات', newsletter:'نشرات' };
+(function(){
+  "use strict";
 
-/* ---------- هوية بصرية محايدة لكل تصنيف — لون تمييز خفيف + أيقونة، لا تدرّجات صاخبة ---------- */
-const CAT_ART = {
-  video_models: { color:'#D97706',
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8Z"/><path d="M4 8 6 4h3l-2 4M9 8l2-4h3l-2 4M14 8l2-4h3l-2 4"/><path d="m10.5 12.3 3.6 2-3.6 2v-4Z" fill="currentColor" stroke="none"/></svg>' },
-  image_models: { color:'#BE185D',
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" stroke="none"/><path d="m21 16.5-5.7-5.7a1 1 0 0 0-1.4 0L9 15.7"/></svg>' },
-  audio_voice: { color:'#6D28D9',
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2.2M6.6 8.5v7M10.2 5v14M13.8 8.5v7M17.4 10.3v3.4M21 12h.01"/></svg>' },
-  tools: { color:'#0E7490',
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 1 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2-2 2.6-2.6Z"/></svg>' },
-  research: { color:'#15803D',
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L4.8 18a1.6 1.6 0 0 0 1.4 2.4h11.6a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3"/><path d="M7.5 15h9"/></svg>' },
-  business: { color:'#475569',
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V4M16 20v-8M21 20H3"/></svg>' },
-  policy: { color:'#4338CA',
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 5 3 7.5 7 9 4-1.5 7-4 7-9V6l-7-3Z"/></svg>' },
-  other: { color:'#78716C',
-    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4Z"/><path d="M17 8h2a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1"/><path d="M7 8h7M7 12h7M7 16h4"/></svg>' },
-};
-const artFor = cat => CAT_ART[cat] || CAT_ART.other;
+  const STORAGE_KEY = "directorAssistantProject_v1";
+  const SHOT_TYPES = [
+    "لقطة تأسيسية (Establishing)","لقطة عامة واسعة (Wide)","لقطة متوسطة (Medium)",
+    "لقطة أمريكية (Medium-Close)","لقطة قريبة (Close-up)","كلوز أب مكثف (Extreme Close-up)",
+    "لقطة من زاوية علوية (High Angle)","لقطة من زاوية منخفضة (Low Angle)",
+    "لقطة علوية عمودية (Bird's Eye)","لقطة من الأمام مباشرة (POV)","لقطة عبر الكتف (Over-the-Shoulder)",
+    "لقطة جماعية (Two-shot / Group)"
+  ];
+  const CAMERA_MOVES = [
+    "ثابتة (Static)","بان أفقي (Pan)","تيلت عمودي (Tilt)","تتبّع (Tracking)",
+    "تقريب زووم إن (Zoom In)","تبعيد زووم آوت (Zoom Out)","دوللي (Dolly)",
+    "كرين (Crane)","يد حرة (Handheld)","ستيدي كام (Steadicam)","درون (Drone)"
+  ];
 
-/* عيّنات لتقييم الشكل — تُستبدل بالكامل عند وجود data/news.json */
-const SAMPLE = { generated_at:new Date().toISOString(), sample:true,
-  health:'أرشيف — أخبار حقيقية سابقة، وليست أخبار اليوم', items:[
+  let project = loadProject() || freshProject();
+  let activeSceneId = project.scenes[0] ? project.scenes[0].id : null;
 
-  { id:'a1', title_ar:'ByteDance تطلق Seedance 2.0 بمرساة latent-space عبر لقطة 60 ثانية',
-    title_original:'ByteDance releases Seedance 2.0 with native audio, tops video leaderboard',
-    entities:['ByteDance','Seedance 2.0'],
-    summary_ar:'صدر في 12 فبراير 2026، ويستخدم latent-space anchoring للحفاظ على الاتساق عبر مقطع 60 ثانية، وتصدّر لوحة الترتيب بـ 1213 Elo مع الصوت. المعنى العملي: مشاهد الحوار الطويلة صارت ممكنة بلقطة واحدة بدل التقطيع، وهذا يغيّر بنية الـ storyboard من الأساس.',
-    category:'video_models', relevance:10, cluster_count:4, published:'09:12:40',
-    sources:[{name:'ByteDance Seed',url:'#'},{name:'MarkTechPost',url:'#'},{name:'The Verge',url:'#'}],
-    content_angle:'نفس البرومبت على Seedance 1 و 2.0 — الفرق في ثبات الشخصية عبر 60 ثانية يصلح ريلز مقارنة مباشر.' },
-
-  { id:'a2', title_ar:'OpenAI توقف Sora — التطبيق في 26 أبريل والـ API في 24 سبتمبر 2026',
-    title_original:'OpenAI to shut down Sora: app access ends April 26, API ends September 24, 2026',
-    entities:['OpenAI','Sora'],
-    summary_ar:'إيقاف مرحلي لأحد أبرز نماذج الفيديو، مع بقاء الـ API حتى 24 سبتمبر 2026. المعنى العملي: أي درس أو سير عمل مبني على Sora يحتاج بديلاً موثّقاً قبل سبتمبر — Kling أو Veo أو Runway.',
-    category:'video_models', relevance:10, cluster_count:5, published:'08:40:02',
-    sources:[{name:'OpenAI News',url:'#'},{name:'TechCrunch',url:'#'}],
-    content_angle:'منشور عاجل: ماذا يحل محل Sora في سير عملك، ولماذا الاعتماد على أداة واحدة خطأ إخراجي لا تقني.' },
-
-  { id:'a3', title_ar:'Runway تضيف negativePrompt لـ Veo 3.1 عبر الـ API بحد 1000 حرف',
-    title_original:'Runway API adds optional negativePrompt support for Veo3, Veo3.1 and Veo3.1_fast',
-    entities:['Runway','Veo 3','Veo 3.1','negativePrompt'],
-    summary_ar:'الحقل متاح الآن على veo3 و veo3.1 و veo3.1_fast في طلبات text-to-video و image-to-video، ويقبل حتى 1000 حرف. المعنى العملي: تحكم مباشر في استبعاد العناصر غير المرغوبة بدل إعادة التوليد مراراً.',
-    category:'video_models', relevance:8, cluster_count:1, published:'07:15:33',
-    sources:[{name:'Runway Release Notes',url:'#'}],
-    content_angle:'درس قصير: كيف يوفّر negativePrompt نصف محاولاتك — أمثلة كويتية على استبعاد عناصر خلفية.' },
-
-  { id:'a4', title_ar:'Runway تتيح Seedream 5.0 Lite بـ 14 صورة مرجعية ومخرجات 3K',
-    title_original:'Runway API adds Seedream 5.0 Lite for text-to-image with reference images, 2K/3K outputs',
-    entities:['Runway','Seedream 5.0 Lite'],
-    summary_ar:'يقبل برومبتات حتى 4000 حرف و14 صورة مرجعية لدمج متعدد الصور، بمخرجات 2K و3K عبر 8 نسب أبعاد. المعنى العملي: عدد المراجع المرتفع يحسّن اتساق الشخصية في أوراق المرجع.',
-    category:'image_models', relevance:8, cluster_count:2, published:'06:50:18',
-    sources:[{name:'Runway Release Notes',url:'#'},{name:'Hugging Face',url:'#'}],
-    content_angle:'اختبار: 3 مراجع مقابل 14 مرجعاً لنفس الشخصية — أين تنكسر النتيجة فعلياً؟' },
-
-  { id:'a5', title_ar:'Kling 3.0 يدعم ست لقطات متصلة في وضع multi-shot',
-    title_original:'Kling 3.0 supports up to six connected shots in multi-shot mode',
-    entities:['Kling 3.0','Kuaishou'],
-    summary_ar:'الوضع الجديد يربط حتى ست لقطات في تسلسل واحد. المعنى العملي: أقرب شيء لمشهد كامل من نموذج واحد بدل تجميع لقطات منفصلة في المونتاج.',
-    category:'video_models', relevance:9, cluster_count:2, published:'05:22:47',
-    sources:[{name:'Kling AI',url:'#'}],
-    content_angle:'مقارنة: مشهد من 6 لقطات في Kling 3.0 مقابل تجميعه يدوياً — الفرق في الزمن والاتساق.' },
-
-  { id:'a6', title_ar:'Runway تغلق جولة بـ 315 مليون دولار وتقييم Luma يبلغ 4 مليارات',
-    title_original:'Runway closes $315M raise; Luma valuation reported at $4B',
-    entities:['Runway','Luma'],
-    summary_ar:'رأس المال يتجه لطبقة الإنتاج (pre-vis و storyboarding و VFX) لا لطبقة النموذج وحدها. المعنى العملي: إشارة اتجاه فقط — لا أثر تشغيلي قريب على سير عملك.',
-    category:'business', relevance:2, cluster_count:3, published:'04:05:12',
-    sources:[{name:'TechCrunch',url:'#'},{name:'VentureBeat',url:'#'}],
-    content_angle:'' }
-]};
-
-let DATA = SAMPLE, activeCat = 'all', query = '';
-
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-
-/* ---------- المظهر الداكن/الفاتح ---------- */
-const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>';
-const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>';
-
-function applyTheme(t){
-  document.documentElement.dataset.theme = t;
-  try{ localStorage.setItem('theme', t); }catch(e){}
-  $('#themeToggle').innerHTML = t === 'dark' ? SUN : MOON;
-}
-applyTheme(document.documentElement.dataset.theme || 'light');
-$('#themeToggle').addEventListener('click', ()=>{
-  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-});
-
-async function load(){
-  try{
-    const r = await fetch('data/news.json', {cache:'no-store'});
-    if(!r.ok) throw new Error(r.status);
-    const j = await r.json();
-    if(!Array.isArray(j.items) || !j.items.length) throw new Error('فارغ');
-    DATA = j;
-  }catch(e){
-    DATA = SAMPLE;
-    $('#notice').hidden = false;
+  function freshProject(){
+    return { name: "مشروع بدون اسم", scenes: [] };
   }
-  render();
-}
 
-function scored(){
-  return [...DATA.items].sort((a,b)=>
-    ((b.relevance||0)*2 + (b.cluster_count||1)) -
-    ((a.relevance||0)*2 + (a.cluster_count||1))
-  );
-}
+  function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
 
-function filtered(){
-  const q = query.trim().toLowerCase();
-  return scored().filter(it=>{
-    if(activeCat.startsWith('t:')){ if(it.track !== activeCat.slice(2)) return false; }
-    else if(activeCat !== 'all' && it.category !== activeCat) return false;
-    if(!q) return true;
-    return ((it.title_ar||'') + ' ' + (it.summary_ar||'')).toLowerCase().includes(q);
-  });
-}
-
-function renderHeader(){
-  $('#today').textContent = new Intl.DateTimeFormat('ar-KW',
-    {weekday:'long', day:'numeric', month:'long'}).format(new Date());
-  const t = DATA.generated_at ? new Date(DATA.generated_at) : null;
-  $('#lastFetch').textContent = t
-    ? 'آخر تحديث: ' + new Intl.DateTimeFormat('ar-KW',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).format(t)
-    : 'لا تحديث بعد';
-  $('#count').textContent = DATA.items.length + ' خبر';
-  $('#health').textContent = DATA.health || '—';
-}
-
-function renderStrip(){
-  $('#strip').innerHTML = scored().filter(i => i.track !== 'arabic' && i.track !== 'watch').slice(0,3).map((it,i)=>{
-    const art = artFor(it.category);
-    return `
-    <button class="frame" data-goto="${esc(it.id)}" style="--cat:${art.color}">
-      <div class="hero">
-        <span class="rank glass">${String(i+1).padStart(2,'0')}</span>
-        ${art.icon}
-        ${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
-      </div>
-      <div class="body">
-        <h2 dir="auto">${esc(it.title_ar)}</h2>
-        <p dir="auto">${esc((it.summary_ar||'').split('.')[0])}.</p>
-      </div>
-    </button>`;
-  }).join('');
-}
-
-function renderTabs(){
-  const counts = {};
-  DATA.items.forEach(i => counts[i.category] = (counts[i.category]||0)+1);
-  const tcounts = {};
-  DATA.items.forEach(i => { if(i.track) tcounts[i.track] = (tcounts[i.track]||0)+1; });
-  const catTabs = Object.entries(CATS)
-    .filter(([k]) => k === 'all' || counts[k])
-    .map(([k,label]) => `
-      <button class="tab" role="tab" data-cat="${k}" aria-selected="${k===activeCat}">
-        ${label}<span class="n">${k==='all' ? DATA.items.length : counts[k]}</span>
-      </button>`).join('');
-  const trackTabs = Object.entries(TRACK_TABS)
-    .filter(([k]) => tcounts[k])
-    .map(([k,label]) => `
-      <button class="tab alt" role="tab" data-cat="t:${k}" aria-selected="${'t:'+k===activeCat}">
-        ${label}<span class="n">${tcounts[k]}</span>
-      </button>`).join('');
-  $('#tabs').innerHTML = catTabs + (trackTabs ? '<span class="tsep"></span>' + trackTabs : '');
-}
-
-function renderFeed(){
-  const list = filtered();
-  if(!list.length){
-    $('#feed').innerHTML = `<div class="empty"><strong>لا نتائج</strong>جرّبي تصنيفاً آخر أو كلمة أقصر.</div>`;
-    return;
+  function loadProject(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return null;
+      const p = JSON.parse(raw);
+      if(p && Array.isArray(p.scenes)) return p;
+      return null;
+    }catch(e){ return null; }
   }
-  $('#feed').innerHTML = list.map(it=>{
-    const fresh = (it.relevance||0) >= 8;
-    const art = artFor(it.category);
-    const srcs = (it.sources||[]).map(s =>
-      `<span class="chip src"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></span>`
-    ).join('');
-    return `
-    <article class="item ${fresh?'fresh':''}" id="${esc(it.id)}" style="--cat:${art.color}">
-      <div class="media">
-        ${art.icon}
-        ${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
-        <span class="cat-tag glass">${esc(CATS[it.category]||'أخرى')}</span>
-        ${fresh ? `<span class="hot glass"><i></i>مرتفع التأثير</span>`:''}
-        <span class="time glass">${esc(it.published||'--:--')}</span>
-      </div>
-      <div class="card">
-        <h3 dir="auto">${esc(it.title_ar)}</h3>
-        ${it.title_original ? `<div class="orig" dir="ltr">${esc(it.title_original)}</div>`:''}
-        ${(it.entities||[]).length ? `<div class="ents">${it.entities.map(x=>`<span class="ent" dir="ltr">${esc(x)}</span>`).join('')}</div>`:''}
-        <p class="sum" dir="auto">${esc(it.summary_ar)}</p>
-        <div class="chips">
-          <span class="chip cat">${esc(CATS[it.category]||'أخرى')}</span>
-          <span class="chip">أثر ${esc(it.relevance ?? '؟')}/10</span>
-          ${(it.cluster_count>1) ? `<span class="chip cluster">${it.cluster_count} مصادر غطّته</span>`:''}
-          ${it.needs_review ? `<span class="chip review">بلا أسماء — راجعي الأصل</span>`:''}
-          ${it.unverified ? `<span class="chip unver">رصد صفحة — غير مؤكد</span>`:''}
-          ${DATA.sample ? `<span class="chip sample">أرشيف</span>`:''}
-          <button class="chip xlate" data-xlate="${esc(it.id)}" type="button">⟲ ترجمة</button>
-          ${srcs}
+
+  let saveTimer = null;
+  function saveProject(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(()=>{
+      try{
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
+      }catch(e){
+        showToast("تعذّر الحفظ — الصور كبيرة على مساحة المتصفح المتاحة");
+      }
+    }, 250);
+  }
+
+  function showToast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=> t.classList.remove("show"), 2200);
+  }
+
+  function emptyShot(){
+    return {
+      id: uid(), image: null, shotType: SHOT_TYPES[0], cameraMove: CAMERA_MOVES[0],
+      dialogue: "", action: "", location: "", duration: "", notes: ""
+    };
+  }
+
+  /* ---------- Scene parsing ---------- */
+  function parseScenes(rawText){
+    const lines = rawText.replace(/\r/g,"").split("\n");
+    const headingRe = /^\s*(?:مشهد\s*[٠-٩\d\-–:.]*\s*[-–:.]?\s*)?(?:(\d+)\s*[\.\-\)]\s*)?((?:int\.?\s*\/\s*ext\.?|i\/e|int\.?|ext\.?)\.?|داخلي(?:\s*\/\s*خارجي)?|خارجي)(?![\p{L}\p{N}])/iu;
+    const scenes = [];
+    let current = null;
+    let counter = 0;
+
+    lines.forEach(line=>{
+      const trimmed = line.trim();
+      if(trimmed && headingRe.test(trimmed)){
+        counter++;
+        current = {
+          id: uid(),
+          number: counter,
+          rawHeading: trimmed,
+          intExt: extractIntExt(trimmed),
+          location: extractLocation(trimmed),
+          timeOfDay: extractTimeOfDay(trimmed),
+          bodyLines: [],
+          shots: [ emptyShot() ]
+        };
+        scenes.push(current);
+      } else if(current){
+        current.bodyLines.push(line);
+      } else if(trimmed){
+        // text before any detected heading: bundle into an implicit first scene
+        counter = 1;
+        current = {
+          id: uid(), number: counter, rawHeading: "مشهد ١",
+          intExt: "", location: "", timeOfDay: "",
+          bodyLines: [line], shots: [ emptyShot() ]
+        };
+        scenes.push(current);
+      }
+    });
+
+    scenes.forEach(s=>{
+      s.bodyText = s.bodyLines.join("\n").trim();
+      s.shots[0].location = s.location;
+      delete s.bodyLines;
+    });
+    return scenes;
+  }
+
+  function extractIntExt(line){
+    const l = line.toLowerCase();
+    if(/داخلي\s*\/\s*خارجي|int\.?\s*\/\s*ext\.?|i\/e/i.test(line)) return "داخلي/خارجي";
+    if(/داخلي/.test(line) || /\bint\.?/i.test(l)) return "داخلي";
+    if(/خارجي/.test(line) || /\bext\.?/i.test(l)) return "خارجي";
+    return "";
+  }
+
+  function extractTimeOfDay(line){
+    const map = [
+      [/نهار/, "نهار"], [/ليل/, "ليل"], [/صباح/, "صباح"], [/مساء/, "مساء"], [/فجر/, "فجر"], [/غروب/, "غروب"],
+      [/\bday\b/i, "DAY"], [/\bnight\b/i, "NIGHT"], [/\bdusk\b/i, "DUSK"], [/\bdawn\b/i, "DAWN"], [/\bcontinuous\b/i, "CONTINUOUS"]
+    ];
+    for(const [re,label] of map){ if(re.test(line)) return label; }
+    return "";
+  }
+
+  function extractLocation(line){
+    let s = line
+      .replace(/^\s*مشهد\s*[٠-٩\d\-–:.٠-٩]*\s*[-–:.]?\s*/i, "")
+      .replace(/^\s*\d+\s*[\.\-\)]\s*/, "")
+      .replace(/int\.?\/ext\.?|i\/e|int\.?|ext\.?/gi, "")
+      .replace(/داخلي\s*\/\s*خارجي|داخلي|خارجي/g, "");
+    // strip trailing time-of-day segment after a dash
+    s = s.replace(/[-–]\s*(نهار|ليل|صباح|مساء|فجر|غروب|day|night|dusk|dawn|continuous)\s*$/i, "");
+    return s.replace(/^[\s\-–.:،]+|[\s\-–.:،]+$/g, "").trim();
+  }
+
+  /* ---------- Rendering ---------- */
+  const sceneListEl = document.getElementById("sceneList");
+  const boardEl = document.getElementById("board");
+
+  function render(){
+    renderSceneList();
+    renderBoard();
+  }
+
+  function renderSceneList(){
+    sceneListEl.innerHTML = "";
+    if(project.scenes.length === 0){
+      sceneListEl.innerHTML = '<p style="color:var(--text-faint);font-size:12.5px;padding:0 8px;">لا توجد مشاهد بعد.</p>';
+      return;
+    }
+    project.scenes.forEach(scene=>{
+      const item = document.createElement("div");
+      item.className = "scene-item" + (scene.id === activeSceneId ? " active" : "");
+      item.innerHTML = `
+        <div class="num">${scene.number}</div>
+        <div class="info">
+          <div class="heading">${escapeHtml(sceneHeadingLabel(scene))}</div>
+          <div class="meta">${escapeHtml(scene.location || "—")}${scene.timeOfDay ? " · " + escapeHtml(scene.timeOfDay) : ""}</div>
         </div>
-        ${it.content_angle ? `
-          <button class="angle" data-copy="${esc(it.content_angle)}">
-            <span class="lbl">زاوية محتوى</span>
-            <span class="txt" dir="auto">${esc(it.content_angle)}</span>
-          </button>`:''}
+        <div class="count">${scene.shots.length}</div>
+        <button class="icon-btn del" title="حذف المشهد">🗑</button>
+      `;
+      item.addEventListener("click", (e)=>{
+        if(e.target.closest(".del")) return;
+        activeSceneId = scene.id;
+        render();
+      });
+      item.querySelector(".del").addEventListener("click", ()=>{
+        if(!confirm("حذف هذا المشهد وكل لقطاته؟")) return;
+        const idx = project.scenes.findIndex(s=>s.id===scene.id);
+        project.scenes.splice(idx,1);
+        if(activeSceneId === scene.id){
+          activeSceneId = project.scenes[idx] ? project.scenes[idx].id : (project.scenes[idx-1] ? project.scenes[idx-1].id : null);
+        }
+        saveProject();
+        render();
+      });
+      sceneListEl.appendChild(item);
+    });
+  }
+
+  function sceneHeadingLabel(scene){
+    const parts = [];
+    if(scene.intExt) parts.push(scene.intExt);
+    if(scene.location) parts.push(scene.location);
+    return parts.length ? parts.join(" · ") : (scene.rawHeading || "مشهد بلا عنوان");
+  }
+
+  function renderBoard(){
+    boardEl.innerHTML = "";
+    const scene = project.scenes.find(s=>s.id===activeSceneId);
+    if(!scene){
+      boardEl.innerHTML = `
+        <div class="empty-state">
+          <div class="logo">🎞️</div>
+          <h2>ابدئي باستيراد سكريبت</h2>
+          <p>الصقي السكريبت كاملاً وستقسّمه الأداة تلقائياً إلى مشاهد، ولكل مشهد بطاقة لقطة جاهزة
+          للتعديل: نوع اللقطة، حركة الكاميرا، الحوار أو التعليق الصوتي، والمكان — مع صورة مرجعية إن أردت.
+          تقدرين أيضاً تضيفين مشهداً يدوياً من الأعلى بدون استيراد.</p>
+        </div>`;
+      return;
+    }
+
+    const head = document.createElement("div");
+    head.className = "scene-head";
+    head.innerHTML = `
+      <div class="field">
+        <label>رقم المشهد</label>
+        <input type="text" style="width:70px" data-f="number" value="${escapeAttr(scene.number)}">
       </div>
-    </article>`;
-  }).join('');
-}
+      <div class="field">
+        <label>داخلي / خارجي</label>
+        <select data-f="intExt">
+          ${["", "داخلي", "خارجي", "داخلي/خارجي"].map(v=>`<option value="${v}" ${scene.intExt===v?"selected":""}>${v||"—"}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field grow">
+        <label>المكان</label>
+        <input type="text" data-f="location" value="${escapeAttr(scene.location)}" placeholder="مثال: غرفة الصف">
+      </div>
+      <div class="field">
+        <label>الوقت</label>
+        <input type="text" style="width:110px" data-f="timeOfDay" value="${escapeAttr(scene.timeOfDay)}" placeholder="نهار / ليل">
+      </div>
+    `;
+    head.querySelectorAll("[data-f]").forEach(el=>{
+      el.addEventListener("input", ()=>{
+        scene[el.dataset.f] = el.value;
+        saveProject();
+        renderSceneList();
+      });
+    });
+    boardEl.appendChild(head);
 
-function render(){ renderHeader(); renderStrip(); renderTabs(); renderFeed(); }
+    if(scene.bodyText){
+      const det = document.createElement("details");
+      det.className = "raw-text";
+      det.innerHTML = `<summary>عرض نص المشهد الأصلي من السكريبت</summary><pre>${escapeHtml(scene.bodyText)}</pre>`;
+      boardEl.appendChild(det);
+    }
 
-/* ---------- الترجمة الفورية لأي مقالة ---------- */
-async function translateText(text){
-  if(!text || !text.trim()) return text;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 7000);
-  try{
-    const r = await fetch(
-      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ar&dt=t&q=${encodeURIComponent(text)}`,
-      {signal: controller.signal}
-    );
-    if(!r.ok) throw new Error('translate-failed');
-    const j = await r.json();
-    return j[0].map(seg => seg[0]).join('');
-  } finally {
-    clearTimeout(timer);
-  }
-}
+    const grid = document.createElement("div");
+    grid.className = "shots-grid";
 
-async function toggleTranslate(btn){
-  const item = btn.closest('.item');
-  const h3 = item.querySelector('h3');
-  const sum = item.querySelector('.sum');
+    scene.shots.forEach((shot, idx)=>{
+      grid.appendChild(renderShotCard(scene, shot, idx));
+    });
 
-  if(btn.dataset.state === 'translated'){
-    h3.textContent = btn.dataset.origTitle;
-    sum.textContent = btn.dataset.origSum;
-    btn.textContent = '⟲ ترجمة';
-    btn.dataset.state = '';
-    return;
-  }
+    const addTile = document.createElement("div");
+    addTile.className = "add-shot-tile";
+    addTile.innerHTML = `<div class="ic">＋</div><div>إضافة لقطة</div>`;
+    addTile.addEventListener("click", ()=>{
+      const ns = emptyShot();
+      ns.location = scene.location;
+      scene.shots.push(ns);
+      saveProject();
+      renderBoard();
+      renderSceneList();
+    });
+    grid.appendChild(addTile);
 
-  btn.dataset.origTitle = h3.textContent;
-  btn.dataset.origSum = sum.textContent;
-  btn.textContent = 'جارِ الترجمة…';
-  btn.disabled = true;
-  try{
-    const [t, s] = await Promise.all([translateText(h3.textContent), translateText(sum.textContent)]);
-    h3.textContent = t;
-    sum.textContent = s;
-    btn.textContent = '⟲ عرض الأصل';
-    btn.dataset.state = 'translated';
-  }catch(err){
-    const link = item.querySelector('.chip.src a');
-    const target = link ? link.href : location.href;
-    window.open(`https://translate.google.com/translate?sl=auto&tl=ar&u=${encodeURIComponent(target)}`, '_blank', 'noopener');
-    btn.textContent = '⟲ ترجمة';
-  }finally{
-    btn.disabled = false;
-  }
-}
-
-/* ---------- التفاعل ---------- */
-document.addEventListener('click', e=>{
-  const tab = e.target.closest('.tab');
-  if(tab){ activeCat = tab.dataset.cat; renderTabs(); renderFeed(); return; }
-
-  const frame = e.target.closest('[data-goto]');
-  if(frame){
-    activeCat = 'all'; query = ''; $('#search').value = '';
-    renderTabs(); renderFeed();
-    document.getElementById(frame.dataset.goto)
-      ?.scrollIntoView({behavior:'smooth', block:'center'});
-    return;
+    boardEl.appendChild(grid);
   }
 
-  const xbtn = e.target.closest('[data-xlate]');
-  if(xbtn){ toggleTranslate(xbtn); return; }
+  function renderShotCard(scene, shot, idx){
+    const card = document.createElement("div");
+    card.className = "shot-card";
 
-  const angle = e.target.closest('[data-copy]');
-  if(angle){ copy(angle.dataset.copy, angle, 'نُسخت'); }
-});
+    const header = document.createElement("div");
+    header.className = "shot-header";
+    header.innerHTML = `
+      <span class="title">لقطة ${idx+1}</span>
+      <span class="ctrls">
+        <button class="icon-btn" data-act="up" title="تحريك لأعلى">↑</button>
+        <button class="icon-btn" data-act="down" title="تحريك لأسفل">↓</button>
+        <button class="icon-btn" data-act="dup" title="نسخ اللقطة">⧉</button>
+        <button class="icon-btn" data-act="del" title="حذف اللقطة">🗑</button>
+      </span>
+    `;
+    header.querySelector('[data-act="up"]').addEventListener("click", ()=>{
+      if(idx===0) return;
+      [scene.shots[idx-1], scene.shots[idx]] = [scene.shots[idx], scene.shots[idx-1]];
+      saveProject(); renderBoard();
+    });
+    header.querySelector('[data-act="down"]').addEventListener("click", ()=>{
+      if(idx===scene.shots.length-1) return;
+      [scene.shots[idx+1], scene.shots[idx]] = [scene.shots[idx], scene.shots[idx+1]];
+      saveProject(); renderBoard();
+    });
+    header.querySelector('[data-act="dup"]').addEventListener("click", ()=>{
+      const copy = JSON.parse(JSON.stringify(shot));
+      copy.id = uid();
+      scene.shots.splice(idx+1, 0, copy);
+      saveProject(); renderBoard();
+    });
+    header.querySelector('[data-act="del"]').addEventListener("click", ()=>{
+      if(scene.shots.length===1){ showToast("لازم يبقى لقطة واحدة على الأقل"); return; }
+      scene.shots.splice(idx,1);
+      saveProject(); renderBoard(); renderSceneList();
+    });
+    card.appendChild(header);
 
-$('#search').addEventListener('input', e=>{ query = e.target.value; renderFeed(); });
+    const imgWrap = document.createElement("label");
+    imgWrap.className = "shot-image";
+    if(shot.image){
+      imgWrap.innerHTML = `<img src="${shot.image}" alt="مرجع اللقطة"><button class="remove-img" type="button">إزالة</button>`;
+      imgWrap.querySelector(".remove-img").addEventListener("click",(e)=>{
+        e.preventDefault(); e.stopPropagation();
+        shot.image = null; saveProject(); renderBoard();
+      });
+    }else{
+      imgWrap.innerHTML = `<div class="ph"><div class="ic">🖼️</div><div>إضافة صورة مرجعية</div></div>`;
+    }
+    const fileInput = document.createElement("input");
+    fileInput.type = "file"; fileInput.accept = "image/*";
+    fileInput.addEventListener("change", ()=>{
+      const file = fileInput.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        shot.image = reader.result;
+        saveProject(); renderBoard();
+      };
+      reader.readAsDataURL(file);
+    });
+    imgWrap.appendChild(fileInput);
+    card.appendChild(imgWrap);
 
-$('#refreshBtn').addEventListener('click', async ()=>{
-  const btn = $('#refreshBtn');
-  const prev = btn.textContent;
-  btn.disabled = true; btn.textContent = '...جارِ التحديث';
-  await load();
-  btn.textContent = prev; btn.disabled = false;
-});
+    const body = document.createElement("div");
+    body.className = "shot-body";
+    body.innerHTML = `
+      <div class="row2">
+        <div>
+          <label>نوع اللقطة</label>
+          <select data-f="shotType">${SHOT_TYPES.map(t=>`<option ${shot.shotType===t?"selected":""}>${t}</option>`).join("")}</select>
+        </div>
+        <div>
+          <label>حركة الكاميرا</label>
+          <select data-f="cameraMove">${CAMERA_MOVES.map(t=>`<option ${shot.cameraMove===t?"selected":""}>${t}</option>`).join("")}</select>
+        </div>
+      </div>
+      <div>
+        <label>المكان</label>
+        <input type="text" data-f="location" value="${escapeAttr(shot.location)}">
+      </div>
+      <div>
+        <label>الحوار / التعليق الصوتي</label>
+        <textarea data-f="dialogue" placeholder="نص الحوار أو الفويس أوفر...">${escapeHtml(shot.dialogue)}</textarea>
+      </div>
+      <div>
+        <label>وصف الحدث / الأكشن</label>
+        <textarea data-f="action" placeholder="ماذا يحدث في هذه اللقطة...">${escapeHtml(shot.action)}</textarea>
+      </div>
+      <div class="row2">
+        <div>
+          <label>المدة التقريبية</label>
+          <input type="text" data-f="duration" value="${escapeAttr(shot.duration)}" placeholder="مثال: 4 ثوانٍ">
+        </div>
+        <div>
+          <label>ملاحظات</label>
+          <input type="text" data-f="notes" value="${escapeAttr(shot.notes)}" placeholder="ملاحظات إخراجية">
+        </div>
+      </div>
+    `;
+    body.querySelectorAll("[data-f]").forEach(el=>{
+      el.addEventListener("input", ()=>{
+        shot[el.dataset.f] = el.value;
+        saveProject();
+      });
+    });
+    card.appendChild(body);
 
-$('#copyBtn').addEventListener('click', ()=>{
-  const top = filtered().slice(0,5);
-  const date = new Intl.DateTimeFormat('ar-KW',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
-  const body = top.map((it,i)=>
-    `${i+1}. ${it.title_ar}\n${it.title_original ? '   ('+it.title_original+')\n' : ''}${it.summary_ar}\nالمصدر: ${(it.sources||[]).map(s=>s.name).join('، ')}`
-  ).join('\n\n');
-  copy(`موجز الذكاء الاصطناعي — ${date}\n\n${body}`, $('#copyBtn'), 'تم النسخ');
-});
+    return card;
+  }
 
-function copy(text, el, okLabel){
-  const prev = el.textContent, cls = el.className;
-  navigator.clipboard.writeText(text).then(()=>{
-    if(el.id === 'copyBtn'){ el.textContent = okLabel; el.className = cls + ' done'; }
-    else { el.querySelector('.lbl').textContent = okLabel; }
-    setTimeout(()=>{
-      if(el.id === 'copyBtn'){ el.textContent = prev; el.className = cls; }
-      else { el.querySelector('.lbl').textContent = 'زاوية محتوى'; }
-    }, 1600);
-  }).catch(()=>{ alert('المتصفح منع النسخ. افتحي الصفحة عبر https أو انسخي يدوياً.'); });
-}
+  function escapeHtml(str){
+    return (str||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function escapeAttr(str){ return escapeHtml(str); }
 
-/* تحديث واحد عند فتح الصفحة — لا تكرار تلقائي. زر "تحديث" أعلاه لأي فحص يدوي إضافي */
-load();
+  /* ---------- Import modal ---------- */
+  const importModal = document.getElementById("importModal");
+  document.getElementById("openImportBtn").addEventListener("click", ()=>{
+    importModal.classList.add("open");
+    document.getElementById("scriptInput").focus();
+  });
+  document.getElementById("closeImportBtn").addEventListener("click", ()=> importModal.classList.remove("open"));
+  document.getElementById("cancelImportBtn").addEventListener("click", ()=> importModal.classList.remove("open"));
+  importModal.addEventListener("click",(e)=>{ if(e.target===importModal) importModal.classList.remove("open"); });
+
+  document.getElementById("doImportBtn").addEventListener("click", ()=>{
+    const text = document.getElementById("scriptInput").value;
+    if(!text.trim()){ showToast("الصقي نص السكريبت أولاً"); return; }
+    const newScenes = parseScenes(text);
+    if(newScenes.length === 0){ showToast("لم أعثر على مشاهد في هذا النص"); return; }
+    project.scenes = project.scenes.concat(newScenes);
+    activeSceneId = newScenes[0].id;
+    saveProject();
+    render();
+    importModal.classList.remove("open");
+    document.getElementById("scriptInput").value = "";
+    showToast(`تم استخراج ${newScenes.length} مشهد`);
+  });
+
+  /* ---------- Manual scene ---------- */
+  document.getElementById("addSceneBtn").addEventListener("click", ()=>{
+    const number = project.scenes.length ? Math.max(...project.scenes.map(s=>s.number)) + 1 : 1;
+    const scene = {
+      id: uid(), number, rawHeading: `مشهد ${number}`,
+      intExt: "", location: "", timeOfDay: "", bodyText: "",
+      shots: [ emptyShot() ]
+    };
+    project.scenes.push(scene);
+    activeSceneId = scene.id;
+    saveProject();
+    render();
+  });
+
+  /* ---------- New project ---------- */
+  document.getElementById("newProjectBtn").addEventListener("click", ()=>{
+    if(!confirm("مسح المشروع الحالي والبدء من جديد؟ هذا الإجراء لا يمكن التراجع عنه.")) return;
+    project = freshProject();
+    activeSceneId = null;
+    saveProject();
+    render();
+  });
+
+  /* ---------- Export / Import JSON ---------- */
+  const exportModal = document.getElementById("exportModal");
+  document.getElementById("exportBtn").addEventListener("click", ()=>{
+    const json = JSON.stringify(project, null, 2);
+
+    // Try a normal download first — works when the page is opened directly or served over Pages.
+    try{
+      const blob = new Blob([json], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "storyboard-project.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=> URL.revokeObjectURL(url), 1000);
+    }catch(e){ /* fall through to the copyable panel below */ }
+
+    // Always offer the copyable text too — embedded viewers block downloads outright.
+    document.getElementById("exportOutput").value = json;
+    exportModal.classList.add("open");
+  });
+  document.getElementById("closeExportBtn").addEventListener("click", ()=> exportModal.classList.remove("open"));
+  document.getElementById("doneExportBtn").addEventListener("click", ()=> exportModal.classList.remove("open"));
+  exportModal.addEventListener("click",(e)=>{ if(e.target===exportModal) exportModal.classList.remove("open"); });
+  document.getElementById("copyExportBtn").addEventListener("click", ()=>{
+    const ta = document.getElementById("exportOutput");
+    ta.select();
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(ta.value).then(
+          ()=> showToast("تم النسخ"),
+          ()=> showToast("انسخي يدوياً — المتصفح منع النسخ التلقائي")
+        );
+      }else{
+        document.execCommand("copy");
+        showToast("تم النسخ");
+      }
+    }catch(e){
+      showToast("انسخي يدوياً — المتصفح منع النسخ التلقائي");
+    }
+  });
+
+  document.getElementById("importJsonBtn").addEventListener("click", ()=>{
+    document.getElementById("importJsonFile").click();
+  });
+  document.getElementById("importJsonFile").addEventListener("change", (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const parsed = JSON.parse(reader.result);
+        if(!parsed || !Array.isArray(parsed.scenes)) throw new Error("invalid");
+        project = parsed;
+        activeSceneId = project.scenes[0] ? project.scenes[0].id : null;
+        saveProject();
+        render();
+        showToast("تم استيراد المشروع");
+      }catch(err){
+        showToast("ملف غير صالح");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  /* ---------- Print (renders every scene, not just the active one) ---------- */
+  function renderAllForPrint(){
+    boardEl.innerHTML = "";
+    if(project.scenes.length === 0){
+      boardEl.innerHTML = `<p>لا توجد مشاهد للطباعة.</p>`;
+      return;
+    }
+    project.scenes.forEach(scene=>{
+      const block = document.createElement("div");
+      block.className = "scene-print-block";
+      const head = document.createElement("div");
+      head.className = "scene-head";
+      head.innerHTML = `<h2 style="width:100%;margin:0 0 6px;">مشهد ${escapeHtml(String(scene.number))} — ${escapeHtml(sceneHeadingLabel(scene))}${scene.timeOfDay ? " · " + escapeHtml(scene.timeOfDay) : ""}</h2>`;
+      block.appendChild(head);
+      const grid = document.createElement("div");
+      grid.className = "shots-grid";
+      scene.shots.forEach((shot, idx)=> grid.appendChild(renderShotCard(scene, shot, idx)));
+      block.appendChild(grid);
+      boardEl.appendChild(block);
+    });
+  }
+
+  window.addEventListener("beforeprint", renderAllForPrint);
+  window.addEventListener("afterprint", renderBoard);
+  document.getElementById("printBtn").addEventListener("click", ()=> window.print());
+
+  render();
+})();
 </script>
 </body>
 </html>
